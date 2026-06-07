@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aslan Doğan | Hub</title>
+    <style>
+        :root {
+            --primary: #ff4e50;
+            --primary-hover: #f9d423;
+            --dark-bg: #0c0c0e;
+            --card-bg: #141418;
+            --nav-bg: #111114;
+            --text-main: #ffffff;
+            --text-muted: #a1a1aa;
+            --success: #10b981;
+            --error: #ef4444;
+            --border: #222226;
+            --lock-overlay: rgba(12, 12, 14, 0.85);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: 60px;
+        }
+
+        nav {
+            background: var(--nav-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 0 20px;
+            height: 70px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(45deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-item {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: #fff;
+            background: #1a1a20;
+        }
+
+        .nav-auth {
+            background: linear-gradient(45deg, var(--primary), #ff6b6b);
+            color: white !important;
+        }
+
+        .nav-auth:hover {
+            transform: translateY(-1px);
+        }
+
+        .user-badge {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            background: #1a1a20;
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero {
+            text-align: center;
+            padding: 60px 20px;
+            background: radial-gradient(circle at center, rgba(255,78,80,0.1) 0%, transparent 70%);
+            border-radius: 24px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255,78,80,0.05);
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 18px;
+            max-width: 600px;
+            margin: 0 auto 30px auto;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 78, 80, 0.3);
+        }
+
+        .card-img {
+            width: 100%;
+            height: 160px;
+            background: #1a1a20;
+            overflow: hidden;
+        }
+
+        .card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-tag {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            background: #1a1a20;
+            padding: 3px 8px;
+            border-radius: 6px;
+            width: fit-content;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .card-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+
+        .locked-feature .lock-overlay {
+            display: flex;
+        }
+
+        .lock-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--lock-overlay);
+            backdrop-filter: blur(4px);
+            z-index: 10;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .lock-icon {
+            font-size: 32px;
+        }
+
+        .lock-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .lock-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .auth-container {
+            max-width: 400px;
+            margin: 60px auto;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 35px 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            background: #1a1a20;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary), #ff6b6b);
+            color: white;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .message.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .game-hub-layout {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .game-score-board {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 15px;
+            background: #1a1a20;
+            padding: 8px 24px;
+            border-radius: 30px;
+            border: 1px solid var(--border);
+        }
+
+        canvas#game {
+            background: #09090b;
+            border: 3px solid var(--border);
+            border-radius: 12px;
+            touch-action: none;
+            max-width: 100%;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+        }
+
+        .game-controls-info {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-top: 15px;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .start-game-btn {
+            background: var(--success);
+            color: #fff;
+            font-weight: 700;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 15px;
+            transition: all 0.2s ease;
+        }
+
+        .start-game-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                height: auto;
+                padding: 15px;
+                flex-direction: column;
+                gap: 15px;
+            }
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                width: 100%;
+                gap: 8px;
+            }
+            .nav-item {
+                padding: 6px 12px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo" onclick="switchTab('home')">👑 ASLAN DOĞAN</div>
+    <div class="nav-links">
+        <button class="nav-item active" onclick="switchTab('home')">Ana Sayfa</button>
+        <button class="nav-item" onclick="switchTab('shows')">Dizi Önerileri</button>
+        <button class="nav-item" onclick="switchTab('games')">Oyun Önerileri</button>
+        <button class="nav-item" id="navPlayTab" onclick="switchTab('play')">🎮 Oyun Oyna</button>
+        <button class="nav-item nav-auth" id="navAuthBtn" onclick="switchTab('auth')">Giriş Yap / Kayıt Ol</button>
+        <div class="user-badge" id="userBadge">👑 <span id="userBadgeName">Oyuncu</span></div>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div id="tab-home" class="tab-content active">
+        <div class="hero">
+            <h1>Aslan Doğan Eğlence Merkezine Hoş Geldiniz</h1>
+            <p>En sevdiğim dizi analizleri, popüler oyun incelemeleri ve tarayıcı tabanlı oyun alanına tek bir platformdan erişin.</p>
+        </div>
+        
+        <h2 class="section-title">Öne Çıkan İçerikler</h2>
+        <div class="grid">
+            <div class="card" onclick="window.open('https://www.netflix.com/title/80014749', '_blank')">
+                <div class="card-img"><img src="rick.jpg" alt="Rick and Morty"></div>
+                <div class="card-body">
+                    <span class="card-tag">Dizi</span>
+                    <h3 class="card-title">Rick and Morty</h3>
+                    <p class="card-desc">Felsefi alt metne sahip boyutlar arası efsanevi animasyon incelemesi yayında.</p>
+                </div>
+            </div>
+            <div class="card locked-feature" id="homeGameCard">
+                <div class="lock-overlay">
+                    <div class="lock-icon">🔒</div>
+                    <div class="lock-text">Oyun alanına erişmek için giriş yapmalısınız.</div>
+                    <button class="lock-btn" onclick="switchTab('auth')">Giriş Ekranına Git</button>
+                </div>
+                <div class="card-img"><img src="valorant.jpg" alt="Oyun Alanı"></div>
+                <div class="card-body">
+                    <span class="card-type">Oyun</span>
+                    <h3 class="card-title">Hızlı Eğlence Arenası</h3>
+                    <p class="card-desc">Tarayıcı üzerinden oynanabilir eğlenceli mini modüller ve skor tablosu.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-shows" class="tab-content">
+        <h2 class="section-title">🎬 Favori Film & Dizi Günlüğüm</h2>
+        <div class="grid">
+            <div class="card" onclick="window.open('https://www.netflix.com/title/80014749', '_blank')">
+                <div class="card-img"><img src="rick.jpg" alt="Rick and Morty"></div>
+                <div class="card-body"><span class="card-tag">Animasyon / Dizi</span><h3 class="card-title">Rick and Morty</h3><p class="card-desc">Dahi ama alkolik bir bilim insanı olan Rick'in, saf torunu Morty'yi peşinden sürükleyerek boyutlar arası yaptığı felsefi ve absürt maceraları.</p></div>
+            </div>
+            <div class="card" onclick="window.open('https://www.netflix.com/title/70143825', '_blank')">
+                <div class="card-img"><img src="breaking.jpg" alt="Breaking Bad"></div>
+                <div class="card-body"><span class="card-tag">Dram / Suç</span><h3 class="card-title">Breaking Bad</h3><p class="card-desc">Kanser olduğunu öğrenen bir lise kimya öğretmeninin, ailesinin geleceğini güvence altına almak için büyük bir uyuşturucu baronuna dönüşüm hikayesi.</p></div>
+            </div>
+            <div class="card" onclick="window.open('https://www.netflix.com/title/70195800', '_blank')">
+                <div class="card-img"><img src="suits.jpg" alt="Suits"></div>
+                <div class="card-body"><span class="card-tag">Hukuk / Dram</span><h3 class="card-title">Suits</h3><p class="card-desc">New York'un en iyi şirket avukatlarından birinin, diploması olmamasına rağmen dahi bir hafızaya sahip olan bir genci işe almasıyla başlayan hukuk oyunları.</p></div>
+            </div>
+            <div class="card" onclick="window.open('https://www.netflix.com/title/80192098', '_blank')">
+                <div class="card-img"><img src="lacasa.jpg" alt="La Casa De Papel"></div>
+                <div class="card-body"><span class="card-tag">Suç / Soygun</span><h3 class="card-title">La Casa De Papel</h3><p class="card-desc">"Profesör" lakaplı dahi bir lider önderliğinde, kaybedecek hiçbir şeyi olmayan bir grup suçlunun İspanya Kraliyet Darphanesi'ni kusursuz bir planla soymasını anlatan macera.</p></div>
+            </div>
+            <div class="card" onclick="window.open('https://www.netflix.com/title/80057281', '_blank')">
+                <div class="card-img"><img src="stranger.jpg" alt="Stranger Things"></div>
+                <div class="card-body"><span class="card-tag">Bilim Kurgu / Gizem</span><h3 class="card-title">Stranger Things</h3><p class="card-desc">80'li yıllarda küçük bir kasabada bir çocuğun kaybolmasıyla başlayan; gizli hükümet deneylerini ve doğaüstü güçleri keşfeden bir grup arkadaşın hikayesi.</p></div>
+            </div>
+            <div class="card" onclick="window.open('https://www.netflix.com/title/80025172', '_blank')">
+                <div class="card-img"><img src="narcos.jpg" alt="Narcos"></div>
+                <div class="card-body"><span class="card-tag">Biyografi / Suç</span><h3 class="card-title">Narcos</h3><p class="card-desc">Kolombiya'daki Medellin kartelinin ve dünyanın en büyük uyuşturucu baronu Pablo Escobar'ın gerçek hayat hikayesini anlatan sert bir yapım.</p></div>
+            </div>
+            <div class="card" onclick="window.open('https://www.netflix.com/title/80100172', '_blank')">
+                <div class="card-img"><img src="dark.jpg" alt="Dark"></div>
+                <div class="card-body"><span class="card-tag">Gizem / Bilim Kurgu</span><h3 class="card-title">Dark</h3><p class="card-desc">Bir çocuğun kaybolmasıyla, Winden kasabasındaki dört ailenin üç nesle yayılan karmaşık ilişkilerini ve zaman yolculuğunun yarattığı paradoksları konu alan zihin açıcı yapım.</p></div>
+            </div>
+            <div class="card" onclick="window.open('https://www.netflix.com/title/80002479', '_blank')">
+                <div class="card-img"><img src="peaky.jpg" alt="Peaky Blinders"></div>
+                <div class="card-body"><span class="card-tag">Dönem / Suç</span><h3 class="card-title">Peaky Blinders</h3><p class="card-desc">Birinci Dünya Savaşı sonrasında Birmingham'da faaliyet gösteren, jiletli şapkalarıyla ünlü Shelby ailesinin ve hırslı liderleri Thomas Shelby'nin suç dünyasında yükselişi.</p></div>
+            </div>
+            <div class="card" onclick="window.open('https://www.netflix.com/title/26004747', '_blank')">
+                <div class="card-img"><img src="dovus.jpg" alt="Dövüş Kulübü"></div>
+                <div class="card-body"><span class="card-tag">Kült / Psikolojik</span><h3 class="card-title">Dövüş Kulübü</h3><p class="card-desc">Uykusuzluk hastalığı çeken bir büro çalışanının, karizmatik sabun satıcısı Tyler Durden ile tanışmasıyla kapitalist düzene başkaldıran gizli bir yeraltı kulübü kurmalarını anlatan sinema klasiği.</p></div>
+            </div>
+            <div class="card" onclick="window.open('https://www.netflix.com/title/80177458', '_blank')">
+                <div class="card-img"><img src="sonsuzluk.jpg" alt="Sonsuzluk Yolcusu"></div>
+                <div class="card-body"><span class="card-tag">Distopya / Bilim Kurgu</span><h3 class="card-title">Sonsuzluk Yolcusu</h3><p class="card-desc">Dünyanın buzla kaplandığı bir gelecekte, hayatta kalan son insanların hiç durmadan dünya etrafında dönen devasa bir trende yaşadığı sert bir hayatta kalma mücadelesi.</p></div>
+            </div>
+            <div class="card" onclick="window.open('https://www.netflix.com/title/81464329', '_blank')">
+                <div class="card-img"><img src="ziam.jpg" alt="Ziam"></div>
+                <div class="card-body"><span class="card-tag">Aksiyon / Komedi</span><h3 class="card-title">Ziam (Zom 100)</h3><p class="card-desc">Şirket hayatının kölesi olmuş bir gencin, dünyayı aniden zombi istilası basmasıyla gelen tuhaf özgürleşme hikayesi. Ölmeden önce yapmak istediği 100 şeyin listesini tamamlamaya çalışır.</p></div>
+            </div>
+            <div class="card" onclick="window.open('https://www.netflix.com/title/81084827', '_blank')">
+                <div class="card-img"><img src="shiny.jpg" alt="Shiny Flakes"></div>
+                <div class="card-body"><span class="card-tag">Belgesel / Suç</span><h3 class="card-title">Shiny Flakes</h3><p class="card-desc">19 yapındaki bir gencin, çocuk odasından tek başına yönettiği internet sitesi üzerinden tonlarca uyuşturucu satarak nasıl milyonlarca euro kazandığını bizzat kendi anlatımıyla sunan belgesel.</p></div>
+            </div>
+            <div class="card" onclick="window.open('https://www.netflix.com/title/81443621', '_blank')">
+                <div class="card-img"><img src="buba.jpg" alt="Buba"></div>
+                <div class="card-body"><span class="card-tag">Komedi / Suç</span><h3 class="card-title">Buba</h3><p class="card-desc">Hayatındaki şanssızlıkları dengelemek için kasıtlı olarak başına bela açmaya çalışan absürt bir mafya fedaisinin, yerel suç örgütleriyle yaşadığı komik ve suç dolu maceraları.</p></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-games" class="tab-content">
+        <h2 class="section-title">🎮 Favori Oyun Listem</h2>
+        <div class="grid">
+            <div class="card" onclick="window.open('https://www.rockstargames.com/gta-v', '_blank')">
+                <div class="card-img"><img src="gtav.jpg" alt="GTA V"></div>
+                <div class="card-body"><span class="card-tag">Aksiyon / Açık Dünya</span><h3 class="card-title">GTA V</h3><p class="card-desc">Üç farklı suçlunun Los Santos şehrindeki büyük soygun maceralarını ve bitmek bilmeyen aksiyonunu konu alan efsanevi açık dünya oyunu.</p></div>
+            </div>
+            <div class="card" onclick="window.open('https://www.rockstargames.com/reddeadredemption2', '_blank')">
+                <div class="card-img"><img src="rdr2.jpg" alt="RDR 2"></div>
+                <div class="card-body"><span class="card-tag">Aksiyon / Vahşi Batı</span><h3 class="card-title">Red Dead Redemption 2</h3><p class="card-desc">Vahşi Batı'nın modern çağa ayak uydurmaya çalıştığı bir dönemde, Arthur Morgan ve Van der Linde çetesinin destansı hikayesini ve hayatta kalma mücadelesini anlatır.</p></div>
+            </div>
+            <div class="card" onclick="window.open('https://store.steampowered.com/app/812140/Assassins_Creed_Odyssey/', '_blank')">
+                <div class="card-img"><img src="odyssey.jpg" alt="AC Odyssey"></div>
+                <div class="card-body"><span class="card-tag">RPG / Mitoloji</span><h3 class="card-title">Assassin's Creed Odyssey</h3><p class="card-desc">Antik Yunanistan'ın kaderini belirlemek üzere yola çıkan dışlanmış bir paralı askerin, efsanevi mitolojik yaratıklar ve gizli örgütlerle dolu serüveni.</p></div>
+            </div>
+            <div class="card" onclick="window.open('https://store.steampowered.com/app/1293830/Forza_Horizon_4/', '_blank')">
+                <div class="card-img"><img src="forza4.jpg" alt="Forza Horizon 4"></div>
+                <div class="card-body"><span class="card-tag">Yarış / Simülasyon</span><h3 class="card-title">Forza Horizon 4</h3><p class="card-desc">Değişen mevsimler dinamikliğiyle Britanya sokaklarında yüzlerce lisanslı spor arabayla harika yarışlar ve özgür sürüş deneyimi sunan görsel şölen.</p></div>
+            </div>
+            <div class="card" onclick="window.open('https://www.leagueoflegends.com/', '_blank')">
+                <div class="card-img"><img src="lol.jpg" alt="League of Legends"></div>
+                <div class="card-body"><span class="card-tag">MOBA / Strateji</span><h3 class="card-title">League of Legends</h3><p class="card-desc">Farklı yeteneklere sahip şampiyonlarla 5v5 takımlar halinde karşı üssü yok etmek için savaşılan, dünyanın en çok oynanan rekabetçi arena oyunu.</p></div>
+            </div>
+            <div class="card" onclick="window.open('https://supercell.com/en/games/brawlstars/', '_blank')">
+                <div class="card-img"><img src="brawl.jpg" alt="Brawl Stars"></div>
+                <div class="card-body"><span class="card-tag">Aksiyon / Mobil</span><h3 class="card-title">Brawl Stars</h3><p class="card-desc">Hızlı ve dinamik modlarda çeşitli savaşçılarla rakipleri alt edip elmasları toplamaya ve mod görevlerini tamamlamaya dayalı eğlenceli aksiyon oyunu.</p></div>
+            </div>
+            <div class="card" onclick="window.open('https://store.steampowered.com/app/730/CounterStrike_2/', '_blank')">
+                <div class="card-img"><img src="csgo.jpg" alt="CS:GO / CS2"></div>
+                <div class="card-body"><span class="card-tag">FPS / Rekabetçi</span><h3 class="card-title">Counter-Strike</h3><p class="card-desc">Teröristler ve Terörle Mücadele ekiplerinin bomba kurma, imha etme ve rehine kurtarma senaryolarında taktiksel olarak karşı karşıya geldiği FPS klasiği.</p></div>
+            </div>
+            <div class="card" onclick="window.open('https://playvalorant.com/', '_blank')">
+                <div class="card-img"><img src="valorant.jpg" alt="Valorant"></div>
+                <div class="card-body"><span class="card-tag">FPS / Taktiksel</span><h3 class="card-title">Valorant</h3><p class="card-desc">Geleneksel silah mekanikleriyle kendine has özel yeteneklere sahip ajanların bir araya geldiği, 5v5 taktiksel ve stratejik nişancılık oyunu.</p></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-play" class="tab-content locked-feature">
+        <div class="lock-overlay" id="playPageContainer" style="border-radius: 16px;">
+            <div class="lock-icon">🔒</div>
+            <div class="lock-text">Bu sekmede oyun oynayabilmek için sisteme kayıt olmanız veya giriş yapmanız zorunludur.</div>
+            <button class="lock-btn" onclick="switchTab('auth')">Kayıt / Giriş Ekranına Git</button>
+        </div>
+        
+        <h2 class="section-title">🎮 Eğlence Odası — Yerli Yapım Top Oyunu</h2>
+        
+        <div class="game-hub-layout">
+            <div class="game-score-board" id="score">Skor: 0</div>
+            <canvas id="game"></canvas>
+            <button class="start-game-btn" id="startGameBtn">Oyunu Başlat / Yeniden Dene</button>
+            <div class="game-controls-info">
+                <strong>PC:</strong> Yön tuşlarını (Ok İşaretleri) kullanın.<br>
+                <strong>Mobil:</strong> Değiştirmek istediğiniz yöne doğru parmağınızı kaydırın (Swipe).
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-auth" class="tab-content">
+        <div class="auth-container">
+            <h2 style="margin-bottom: 20px;">Hesap Oluştur</h2>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="username">Kullanıcı Adı</label>
+                    <input type="text" id="username" required placeholder="Örn: aslan123">
+                </div>
+                <div class="form-group">
+                    <label for="email">E-posta Adresi</label>
+                    <input type="email" id="email" required placeholder="ornek@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="password">Şifre</label>
+                    <input type="password" id="password" required placeholder="••••••••" minlength="6">
+                </div>
+                <button type="submit" class="btn btn-primary">Kayıt Ol ve Giriş Yap</button>
+            </form>
+            <div id="messageBox" class="message"></div>
+        </div>
+    </div>
+
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCX-Zur7vn4oGdBH3cE2S-HxYUHsKMR9Hg",
+        authDomain: "aslan-site.firebaseapp.com",
+        projectId: "aslan-site",
+        storageBucket: "aslan-site.firebasestorage.app",
+        messagingSenderId: "66468505265",
+        appId: "1:66468505265:web:1cc307ca3d1cf869b12490"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    window.switchTab = function(tabName) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        
+        const targetTab = document.getElementById('tab-' + tabName);
+        if(targetTab) targetTab.classList.add('active');
+        
+        const activeNav = Array.from(document.querySelectorAll('.nav-item')).find(btn => {
+            const onclickAttr = btn.getAttribute('onclick');
+            return onclickAttr && onclickAttr.includes(`'${tabName}'`);
+        });
+        if(activeNav) activeNav.classList.add('active');
+    }
+
+    function unlockPremiumFeatures(username) {
+        const homeGameCard = document.getElementById('homeGameCard');
+        const playPageContainer = document.getElementById('playPageContainer');
+        const tabPlay = document.getElementById('tab-play');
+        
+        if (homeGameCard) homeGameCard.classList.remove('locked-feature');
+        if (playPageContainer) playPageContainer.style.display = 'none';
+        if (tabPlay) tabPlay.classList.remove('locked-feature');
+        
+        const navAuthBtn = document.getElementById('navAuthBtn');
+        if (navAuthBtn) navAuthBtn.style.display = 'none';
+        
+        const badge = document.getElementById('userBadge');
+        if (badge) badge.style.display = 'flex';
+        
+        const badgeName = document.getElementById('userBadgeName');
+        if (badgeName) badgeName.textContent = username;
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+        if (user) {
+            try {
+                const userDoc = await getDoc(doc(db, "users", user.uid));
+                if (userDoc.exists()) {
+                    unlockPremiumFeatures(userDoc.data().username);
+                } else {
+                    unlockPremiumFeatures("Oyuncu");
+                }
+            } catch (e) {
+                console.error("Kullanıcı verisi çekilemedi:", e);
+                unlockPremiumFeatures("Oyuncu");
+            }
+        }
+    });
+
+    const registerForm = document.getElementById('registerForm');
+    const messageBox = document.getElementById('messageBox');
+
+    registerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const username = document.getElementById('username').value;
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+
+        messageBox.className = "message";
+        messageBox.textContent = "";
+
+        try {
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+
+            try {
+                await setDoc(doc(db, "users", user.uid), {
+                    username: username,
+                    email: email,
+                    createdAt: new Date().toISOString()
+                });
+            } catch (fsError) {
+                console.error("Firestore kayit hatasi:", fsError);
+            }
+
+            unlockPremiumFeatures(username);
+            switchTab('home');
+            registerForm.reset();
+
+        } catch (error) {
+            console.error("Hata detay:", error.message, "Kod:", error.code);
+            let errorMessage = "Kayıt sırasında bir hata oluştu: " + (error.message || error.code);
+            
+            if (error.code === 'auth/email-already-in-use') {
+                errorMessage = "Bu e-posta adresi zaten kullanımda.";
+            } else if (error.code === 'auth/weak-password') {
+                errorMessage = "Şifre çok zayıf (En az 6 karakter olmalı).";
+            } else if (error.code === 'auth/invalid-email') {
+                errorMessage = "Geçersiz bir e-posta adresi girdiniz.";
+            }
+
+            messageBox.textContent = errorMessage;
+            messageBox.classList.add("error");
+        }
+    });
+
+    // --- ENTEGRE EDİLEN OYUN MOTORU KODLARI ---
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const size = Math.min(window.innerWidth - 40, 500);
+    canvas.width = size;
+    canvas.height = size;
+
+    const grid = 20;
+    let ball, food, count, gameRunning = false, animationId;
+
+    function resetGame() {
+        ball = {
+            x: Math.floor(size / 2 / grid) * grid,
+            y: Math.floor(size / 2 / grid) * grid,
+            dx: grid,
+            dy: 0,
+            length: 5,
+            tail: []
+        };
+        food = { x: randomPos(), y: randomPos() };
+        count = 0;
+        document.getElementById("score").textContent = "Skor: 0";
+    }
+
+    function randomPos() {
+        return Math.floor(Math.random() * (canvas.width / grid)) * grid;
+    }
+
+    function drawCircle(x, y, r, color) {
+        ctx.beginPath();
+        ctx.arc(x + grid / 2, y + grid / 2, r, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+    }
+
+    function setDirection(dir) {
+        if (dir === "up" && ball.dy === 0) { ball.dx = 0; ball.dy = -grid; }
+        if (dir === "down" && ball.dy === 0) { ball.dx = 0; ball.dy = grid; }
+        if (dir === "left" && ball.dx === 0) { ball.dx = -grid; ball.dy = 0; }
+        if (dir === "right" && ball.dx === 0) { ball.dx = grid; ball.dy = 0; }
+    }
+
+    document.addEventListener("keydown", (e) => {
+        if (!gameRunning) return;
+        if (e.key === "ArrowUp") setDirection("up");
+        if (e.key === "ArrowDown") setDirection("down");
+        if (e.key === "ArrowLeft") setDirection("left");
+        if (e.key === "ArrowRight") setDirection("right");
+    });
+
+    let startX = 0, startY = 0;
+    canvas.addEventListener("touchstart", (e) => {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+    });
+
+    canvas.addEventListener("touchend", (e) => {
+        if (!gameRunning) return;
+        let endX = e.changedTouches[0].clientX;
+        let endY = e.changedTouches[0].clientY;
+        let dx = endX - startX;
+        let dy = endY - startY;
+
+        if (Math.abs(dx) > Math.abs(dy)) {
+            if (dx > 30) setDirection("right");
+            else if (dx < -30) setDirection("left");
+        } else {
+            if (dy > 30) setDirection("down");
+            else if (dy < -30) setDirection("up");
+        }
+    });
+
+    function gameLoop() {
+        if (!gameRunning) return;
+        animationId = requestAnimationFrame(gameLoop);
+
+        if (++count < 8) return;
+        count = 0;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ball.x += ball.dx;
+        ball.y += ball.dy;
+
+        if (ball.x < 0) ball.x = canvas.width - grid;
+        if (ball.x >= canvas.width) ball.x = 0;
+        if (ball.y < 0) ball.y = canvas.height - grid;
+        if (ball.y >= canvas.height) ball.y = 0;
+
+        ball.tail.unshift({ x: ball.x, y: ball.y });
+
+        while (ball.tail.length > ball.length) {
+            ball.tail.pop();
+        }
+
+        drawCircle(food.x, food.y, 7, "#ff4e50");
+
+        for (let i = ball.tail.length - 1; i >= 0; i--) {
+            drawCircle(
+                ball.tail[i].x,
+                ball.tail[i].y,
+                8,
+                i === 0 ? "#10b981" : "#059669"
+            );
+
+            for (let j = i + 1; j < ball.tail.length; j++) {
+                if (ball.tail[i].x === ball.tail[j].x && ball.tail[i].y === ball.tail[j].y) {
+                    gameRunning = false;
+                    cancelAnimationFrame(animationId);
+                    alert("Oyun Bitti! Skorun: " + (ball.length - 5));
+                    return;
+                }
+            }
+        }
+
+        if (ball.x === food.x && ball.y === food.y) {
+            ball.length++;
+            food.x = randomPos();
+            food.y = randomPos();
+            document.getElementById("score").textContent = "Skor: " + (ball.length - 5);
+        }
+    }
+
+    document.getElementById("startGameBtn").addEventListener("click", () => {
+        if(animationId) cancelAnimationFrame(animationId);
+        resetGame();
+        gameRunning = true;
+        gameLoop();
+    });
+
+    resetGame();
+</script>
+
+</body>
+</html>
